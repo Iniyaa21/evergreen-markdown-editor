@@ -51,6 +51,24 @@ export function useCodeMirror(host: React.RefObject<HTMLDivElement>) {
     viewRef.current = view;
     editorRegistry.set(view);
 
+    // CodeMirror measures its viewport as soon as it is created. If that
+    // happens before the pane has been laid out — or while the window is
+    // occluded/backgrounded and animation frames are throttled — it records a
+    // zero editor height and then assumes the whole document fits on screen.
+    // From that point the caret stops pulling the view, so arrow keys walk the
+    // cursor below the fold without ever scrolling the editor. Re-measure once
+    // the browser has laid the editor out, and again whenever the host resizes
+    // or the window regains focus.
+    const remeasure = () => view.requestMeasure();
+    const frame = window.requestAnimationFrame(remeasure);
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(remeasure);
+    resizeObserver?.observe(parent);
+    window.addEventListener("focus", remeasure);
+    document.addEventListener("visibilitychange", remeasure);
+
     // External document loads (opening files, reloads) replace the text.
     const unsubscribe = useDocumentStore.subscribe((next) => {
       const current = view.state.doc.toString();
@@ -65,6 +83,10 @@ export function useCodeMirror(host: React.RefObject<HTMLDivElement>) {
 
     return () => {
       unsubscribe();
+      window.cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+      window.removeEventListener("focus", remeasure);
+      document.removeEventListener("visibilitychange", remeasure);
       editorRegistry.set(null);
       viewRef.current = null;
       view.destroy();
