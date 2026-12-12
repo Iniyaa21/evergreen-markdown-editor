@@ -11,7 +11,22 @@ for everyday writing — not to feel like an IDE.
   drag and drop, macOS file associations, unsaved-change protection
 - Under 7 MB installed, no Electron
 
+## Screenshots
+
+<p align="center">
+  <a href="assets/screenshots/editor-dark.png">
+    <img src="assets/screenshots/editor-dark.png" alt="Evergreen in dark theme: Markdown editor on the left, typeset live preview on the right" width="900">
+  </a>
+</p>
+<p align="center"><sub><i>Dark : editor and live preview, side by side</i></sub></p>
+
 ---
+<p align="center">
+  <a href="assets/screenshots/editor-light.png">
+    <img src="assets/screenshots/editor-light.png" alt="Evergreen in light theme: Markdown editor on the left, typeset live preview on the right" width="900">
+  </a>
+</p>
+<p align="center"><sub><i>Light : the same document, same layout</sub></i></p>
 
 ## Requirements
 
