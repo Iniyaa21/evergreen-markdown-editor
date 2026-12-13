@@ -1,7 +1,11 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import { useCodeMirror } from "@/editor/useCodeMirror";
 
-export function EditorPane() {
+/**
+ * Memoised because the pane takes no props: layout changes (e.g. the split
+ * ratio changing) must not re-render the editor host.
+ */
+export const EditorPane = memo(function EditorPane() {
   const host = useRef<HTMLDivElement>(null);
   useCodeMirror(host);
 
@@ -13,4 +17,4 @@ export function EditorPane() {
       />
     </div>
   );
-}
+});

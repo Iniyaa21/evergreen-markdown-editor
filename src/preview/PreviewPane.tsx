@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Snowflake } from "lucide-react";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -7,7 +7,11 @@ import { useSettingsStore } from "@/state/settings";
 
 const PREVIEW_DEBOUNCE_MS = 140;
 
-export function PreviewPane() {
+/**
+ * Memoised because the pane takes no props: parent layout updates (e.g. the
+ * split ratio changing) must not re-render the Markdown tree.
+ */
+export const PreviewPane = memo(function PreviewPane() {
   const content = useDocumentStore((state) => state.content);
   const documentPath = useDocumentStore((state) => state.path);
   const decorations = useSettingsStore((state) => state.decorations);
@@ -54,4 +58,4 @@ export function PreviewPane() {
       </div>
     </div>
   );
-}
+});
