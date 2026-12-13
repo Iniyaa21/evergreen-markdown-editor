@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { saveCurrentDocument } from "@/fs/documents";
+import { isSessionRestorePending } from "@/fs/session";
 import { useDocumentStore } from "@/state/document";
 import { useSettingsStore } from "@/state/settings";
 
@@ -18,6 +19,8 @@ export function useAutoSave() {
     let timer: number | null = null;
 
     const unsubscribe = useDocumentStore.subscribe((state, previous) => {
+      // Never auto-save content that was just rehydrated from the session.
+      if (isSessionRestorePending()) return;
       if (state.content === previous.content) return;
       if (!state.path) return;
       if (state.content === state.baseline) return;

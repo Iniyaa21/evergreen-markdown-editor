@@ -10,7 +10,22 @@ import {
 import { editorRegistry } from "@/editor/registry";
 import { useDocumentStore } from "@/state/document";
 import { useCursorStore } from "@/state/cursor";
+import { useSessionStore } from "@/state/session";
 import { useSettingsStore } from "@/state/settings";
+
+/** Moves the caret to a 1-based line/column, clamped to the document. */
+function applyCursor(view: EditorView, line: number, column: number) {
+  const doc = view.state.doc;
+  const targetLine = doc.line(Math.max(1, Math.min(doc.lines, line)));
+  const position = Math.min(
+    targetLine.to,
+    targetLine.from + Math.max(0, column - 1),
+  );
+  view.dispatch({
+    selection: { anchor: position },
+    scrollIntoView: true,
+  });
+}
 
 export function useCodeMirror(host: React.RefObject<HTMLDivElement>) {
   const viewRef = useRef<EditorView | null>(null);
@@ -81,8 +96,19 @@ export function useCodeMirror(host: React.RefObject<HTMLDivElement>) {
       }
     });
 
+    // Restore the caret saved with the session once its text has been applied.
+    const applyPendingCursor = () => {
+      const pending = useSessionStore.getState().pendingCursor;
+      if (!pending) return;
+      useSessionStore.getState().setPendingCursor(null);
+      applyCursor(view, pending.line, pending.column);
+    };
+    applyPendingCursor();
+    const unsubscribeSession = useSessionStore.subscribe(applyPendingCursor);
+
     return () => {
       unsubscribe();
+      unsubscribeSession();
       window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       window.removeEventListener("focus", remeasure);

@@ -9,6 +9,14 @@ export interface DocumentMeta {
   modifiedMs: number | null;
 }
 
+export interface RestoredDocument {
+  path: string | null;
+  name: string;
+  content: string;
+  baseline: string;
+  modifiedMs: number | null;
+}
+
 interface DocumentStore extends DocumentMeta {
   content: string;
   baseline: string;
@@ -17,6 +25,12 @@ interface DocumentStore extends DocumentMeta {
 
   setContent: (content: string) => void;
   load: (payload: DocumentPayload) => void;
+  /**
+   * Restores a document from a persisted session. Unlike {@link load} this
+   * accepts a separate baseline, so unsaved edits stay marked as unsaved and
+   * are never implicitly treated as the saved-on-disk version.
+   */
+  restore: (payload: RestoredDocument) => void;
   markSaving: () => void;
   markSaved: (result: SaveResult, savedContent: string) => void;
   markError: (message: string) => void;
@@ -58,6 +72,17 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => ({
       baseline: payload.content,
       modifiedMs: payload.modifiedMs,
       saveState: "clean",
+      lastError: null,
+    }),
+
+  restore: (payload) =>
+    set({
+      path: payload.path,
+      name: payload.name,
+      content: payload.content,
+      baseline: payload.baseline,
+      modifiedMs: payload.modifiedMs,
+      saveState: payload.content === payload.baseline ? "clean" : "dirty",
       lastError: null,
     }),
 

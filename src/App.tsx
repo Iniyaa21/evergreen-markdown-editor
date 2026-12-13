@@ -11,6 +11,7 @@ import { useDesignTokens } from "@/theme/useDesignTokens";
 import { useWindowTitle } from "@/hooks/useWindowTitle";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useSessionPersistence } from "@/hooks/useSessionPersistence";
 import { useNativeIntegration } from "@/hooks/useNativeIntegration";
 import { useUiStore } from "@/state/ui";
 
@@ -20,6 +21,7 @@ export default function App() {
   useWindowTitle();
   useAutoSave();
   useKeyboardShortcuts();
+  useSessionPersistence();
   const draggingFiles = useNativeIntegration();
 
   const settingsOpen = useUiStore((state) => state.settingsOpen);

@@ -1,5 +1,6 @@
 import { readDocument, saveDocument } from "./api";
 import { pickMarkdownFile, pickSaveLocation } from "./dialogs";
+import { ensureSessionRestored, flushSession } from "./session";
 import { useDocumentStore } from "@/state/document";
 import { useRecentStore } from "@/state/recent";
 import { requestConfirmation, requestUnsavedChoice } from "@/state/prompt";
@@ -33,12 +34,16 @@ export async function confirmDiscardIfDirty(): Promise<boolean> {
 
 /** Opens a document by absolute path, guarding unsaved work first. */
 export async function openDocumentFromPath(path: string): Promise<boolean> {
+  // Finish restoring the previous session first so its unsaved edits are
+  // protected by the prompt below.
+  await ensureSessionRestored();
   if (!(await confirmDiscardIfDirty())) return false;
 
   try {
     const payload = await readDocument(path);
     useDocumentStore.getState().load(payload);
     useRecentStore.getState().add({ path: payload.path, name: payload.name });
+    void flushSession();
     return true;
   } catch (error) {
     toast(messageFromError(error), "error");
@@ -112,6 +117,7 @@ export async function saveCurrentDocument(
       if (useDocumentStore.getState().path !== targetPath) return true;
 
       useDocumentStore.getState().markSaved(result, snapshot);
+      void flushSession();
 
       if (!options.silent) {
         toast(`Saved ${result.name}`, "success");
@@ -168,6 +174,7 @@ export async function saveDocumentAs(): Promise<boolean> {
     if (useDocumentStore.getState().path !== previousPath) return true;
 
     useDocumentStore.getState().markSaved(result, snapshot);
+    void flushSession();
     toast(`Saved ${result.name}`, "success");
     return true;
   } catch (error) {
@@ -180,8 +187,10 @@ export async function saveDocumentAs(): Promise<boolean> {
 
 /** Starts an empty untitled document, guarding unsaved work first. */
 export async function newDocument(): Promise<boolean> {
+  await ensureSessionRestored();
   if (!(await confirmDiscardIfDirty())) return false;
   useDocumentStore.getState().startNewDocument();
+  void flushSession();
   return true;
 }
 

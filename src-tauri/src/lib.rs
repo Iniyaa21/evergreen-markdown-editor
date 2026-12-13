@@ -1,6 +1,7 @@
 //! Evergreen — a minimalist, festive Markdown editor for macOS.
 
 mod files;
+mod session;
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -56,6 +57,9 @@ pub fn run() {
             files::save_document,
             files::stat_document,
             files::read_image_data_url,
+            session::read_session,
+            session::write_session,
+            session::clear_session,
             take_pending_open_files,
             quit_app,
         ])

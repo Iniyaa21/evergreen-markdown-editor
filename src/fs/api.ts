@@ -50,5 +50,15 @@ export const readImageDataUrl = (path: string) =>
 export const takePendingOpenFiles = () =>
   invoke<string[]>("take_pending_open_files");
 
+/** Persisted session snapshot, or `null` when nothing was saved. */
+export const readSessionFile = () => invoke<string | null>("read_session");
+
+/** Persists the session snapshot to the app data directory. */
+export const writeSessionFile = (content: string) =>
+  invoke<void>("write_session", { content });
+
+/** Removes the persisted session (e.g. after the user discards edits). */
+export const removeSessionFile = () => invoke<void>("clear_session");
+
 /** Quits the application once unsaved work has been handled. */
 export const quitApp = () => invoke<void>("quit_app");

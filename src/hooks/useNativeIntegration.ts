@@ -8,10 +8,10 @@ import {
   statDocument,
   takePendingOpenFiles,
 } from "@/fs/api";
-import { openDocumentFromPath, saveCurrentDocument } from "@/fs/documents";
+import { openDocumentFromPath } from "@/fs/documents";
+import { ensureSessionRestored, flushSession } from "@/fs/session";
 import { toast } from "@/state/toast";
 import { useDocumentStore } from "@/state/document";
-import { requestUnsavedChoice } from "@/state/prompt";
 import { isMarkdownPath } from "@/lib/utils";
 import { isTauri } from "@/lib/tauri";
 
@@ -34,13 +34,17 @@ function queueOpen(paths: string[]) {
   if (!target) return;
 
   openQueue = openQueue
-    .then(() => openDocumentFromPath(target))
+    .then(async () => {
+      await ensureSessionRestored();
+      return openDocumentFromPath(target);
+    })
     .catch(() => {});
 }
 
 /**
- * macOS file associations, drag & drop, unsaved-changes protection on close and
- * external file change detection.
+ * macOS file associations, drag & drop, unsaved-changes protection when
+ * opening documents, silent session flush on close and external file change
+ * detection.
  */
 export function useNativeIntegration() {
   const [dragging, setDragging] = useState(false);
@@ -57,6 +61,12 @@ export function useNativeIntegration() {
           if (disposed) return;
           if (Array.isArray(event.payload)) queueOpen(event.payload);
         });
+
+        // Restore the previous session first so a launch-time file open still
+        // runs through the unsaved-changes prompt instead of silently
+        // discarding restored edits.
+        await ensureSessionRestored();
+        if (disposed) return;
 
         const pending = await takePendingOpenFiles();
         if (!disposed && pending.length > 0) queueOpen(pending);
@@ -102,7 +112,8 @@ export function useNativeIntegration() {
     };
   }, []);
 
-  // Ask about unsaved work, then quit — shared by the red button and ⌘Q.
+  // Close silently: save the session snapshot (including unsaved edits) and
+  // quit, mirroring Windows Notepad. Shared by the red button and ⌘Q.
   useEffect(() => {
     if (!isTauri()) return;
     let unlistenClose: (() => void) | undefined;
@@ -113,19 +124,17 @@ export function useNativeIntegration() {
       if (quitting) return;
       quitting = true;
       try {
-        const state = useDocumentStore.getState();
-        if (state.content !== state.baseline) {
-          const choice = await requestUnsavedChoice(state.name);
-          if (choice === "cancel") return;
-          if (choice === "save") {
-            const saved = await saveCurrentDocument();
-            if (!saved) return;
-          }
-        }
+        // Persist unsaved document contents, baseline, path and caret to the
+        // session only — the Markdown file itself is never written here.
+        await flushSession();
+      } catch {
+        /* session persistence must never block closing */
+      }
+
+      try {
         await quitApp();
       } catch {
-        /* the user cancelled or Tauri is unavailable */
-      } finally {
+        /* Tauri unavailable; allow another close attempt */
         quitting = false;
       }
     };
@@ -133,7 +142,7 @@ export function useNativeIntegration() {
     void (async () => {
       try {
         unlistenClose = await getCurrentWindow().onCloseRequested((event) => {
-          // We always drive closing ourselves so unsaved work is never lost.
+          // Drive closing ourselves so the session snapshot is flushed first.
           event.preventDefault();
           void requestQuit();
         });
