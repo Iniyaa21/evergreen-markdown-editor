@@ -1,27 +1,21 @@
 import { memo, useMemo } from "react";
 import { Snowflake } from "lucide-react";
 import { MarkdownPreview } from "./MarkdownPreview";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { usePreviewContent } from "@/hooks/usePreviewContent";
 import { useDocumentStore } from "@/state/document";
 import { useSettingsStore } from "@/state/settings";
-
-const PREVIEW_DEBOUNCE_MS = 140;
 
 /**
  * Memoised because the pane takes no props: parent layout updates (e.g. the
  * split ratio changing) must not re-render the Markdown tree.
  */
 export const PreviewPane = memo(function PreviewPane() {
-  const content = useDocumentStore((state) => state.content);
+  // Published at most once per animation frame; never held back by a debounce.
+  const content = usePreviewContent();
   const documentPath = useDocumentStore((state) => state.path);
   const decorations = useSettingsStore((state) => state.decorations);
 
-  const debouncedContent = useDebouncedValue(content, PREVIEW_DEBOUNCE_MS);
-
-  const isEmpty = useMemo(
-    () => debouncedContent.trim().length === 0,
-    [debouncedContent],
-  );
+  const isEmpty = useMemo(() => content.trim().length === 0, [content]);
 
   return (
     <div className="flex h-full min-w-0 flex-col bg-main">
@@ -50,7 +44,7 @@ export const PreviewPane = memo(function PreviewPane() {
             </div>
           ) : (
             <MarkdownPreview
-              content={debouncedContent}
+              content={content}
               documentPath={documentPath}
             />
           )}

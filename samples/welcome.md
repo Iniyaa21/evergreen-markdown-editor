@@ -55,11 +55,11 @@ fn main() {
 
 ## Tables
 
-| Feature      | Status | Notes                                  |
-| ------------ | :----: | -------------------------------------- |
-| Live preview |   ✅   | Debounced so long documents stay fluid |
-| Auto-save    |   ✅   | Configurable delay in Settings         |
-| File assoc.  |   ✅   | `.md` and `.markdown`                  |
+| Feature      | Status | Notes                               |
+| ------------ | :----: | ----------------------------------- |
+| Live preview |   ✅   | Updates as you type, block by block |
+| Auto-save    |   ✅   | Configurable delay in Settings      |
+| File assoc.  |   ✅   | `.md` and `.markdown`               |
 
 ## A local image
 

@@ -347,6 +347,11 @@ export function useSyncScroll(
       childList: true,
       subtree: true,
       characterData: true,
+      // The preview rewrites block line ranges after memoised chunks render,
+      // which can change the editor/preview mapping without touching the DOM
+      // tree or its geometry.
+      attributes: true,
+      attributeFilter: ["data-src-start", "data-src-end"],
     });
 
     const resizeObserver =
