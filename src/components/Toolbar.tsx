@@ -13,6 +13,8 @@ import {
   Save,
   Settings2,
   Sun,
+  ToggleLeft,
+  ToggleRight,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -67,6 +69,8 @@ export function Toolbar({ appearance, onCycleTheme }: ToolbarProps) {
   const clearRecent = useRecentStore((state) => state.clear);
   const decorations = useSettingsStore((state) => state.decorations);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
+  const syncScroll = useUiStore((state) => state.syncScroll);
+  const toggleSyncScroll = useUiStore((state) => state.toggleSyncScroll);
   const setSettingsOpen = useUiStore((state) => state.setSettingsOpen);
 
   const ThemeIcon = THEME_ICONS[appearance];
@@ -338,6 +342,36 @@ export function Toolbar({ appearance, onCycleTheme }: ToolbarProps) {
               </>
             )}
           </Popover>
+
+          <button
+            type="button"
+            onClick={toggleSyncScroll}
+            aria-pressed={syncScroll}
+            title={
+              syncScroll
+                ? "Disable sync scroll"
+                : "Enable sync scroll between editor and preview"
+            }
+            className={cx(
+              "flex h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-[7px] px-2 text-[12px] transition-colors duration-150",
+              syncScroll
+                ? "bg-[color-mix(in_srgb,var(--accent-green)_10%,transparent)] text-evergreen hover:bg-[color-mix(in_srgb,var(--accent-green)_16%,transparent)]"
+                : "text-muted hover:bg-surface hover:text-ink",
+            )}
+          >
+            {syncScroll ? (
+              <ToggleRight
+                size={15}
+                strokeWidth={1.7}
+              />
+            ) : (
+              <ToggleLeft
+                size={15}
+                strokeWidth={1.7}
+              />
+            )}
+            <span>Sync scroll</span>
+          </button>
 
           <IconButton
             label={THEME_LABELS[appearance]}

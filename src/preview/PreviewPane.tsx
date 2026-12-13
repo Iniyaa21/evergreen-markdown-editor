@@ -21,7 +21,10 @@ export function PreviewPane() {
 
   return (
     <div className="flex h-full min-w-0 flex-col bg-main">
-      <div className="flex-1 overflow-y-auto">
+      <div
+        data-preview-scroller
+        className="flex-1 overflow-y-auto"
+      >
         <div className="mx-auto w-full max-w-[74ch] px-10 py-12 pb-[35vh]">
           {isEmpty ? (
             <div className="mt-16 flex flex-col items-center gap-4 text-center select-none">

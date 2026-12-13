@@ -8,6 +8,7 @@ interface UiState {
   splitRatio: number;
   editorVisible: boolean;
   previewVisible: boolean;
+  syncScroll: boolean;
   settingsOpen: boolean;
   recentOpen: boolean;
 
@@ -16,6 +17,7 @@ interface UiState {
   toggleEditor: () => void;
   togglePreview: () => void;
   showBothPanes: () => void;
+  toggleSyncScroll: () => void;
   setSettingsOpen: (open: boolean) => void;
   setRecentOpen: (open: boolean) => void;
 }
@@ -26,6 +28,7 @@ export const useUiStore = create<UiState>()(
       splitRatio: 0.5,
       editorVisible: true,
       previewVisible: true,
+      syncScroll: false,
       settingsOpen: false,
       recentOpen: false,
 
@@ -49,6 +52,7 @@ export const useUiStore = create<UiState>()(
       },
 
       showBothPanes: () => set({ editorVisible: true, previewVisible: true }),
+      toggleSyncScroll: () => set({ syncScroll: !get().syncScroll }),
       setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
       setRecentOpen: (recentOpen) => set({ recentOpen }),
     }),
@@ -59,6 +63,7 @@ export const useUiStore = create<UiState>()(
         splitRatio: state.splitRatio,
         editorVisible: state.editorVisible,
         previewVisible: state.previewVisible,
+        syncScroll: state.syncScroll,
       }),
     },
   ),

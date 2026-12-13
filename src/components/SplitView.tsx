@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { EditorPane } from "./EditorPane";
 import { PreviewPane } from "@/preview/PreviewPane";
+import { useSyncScroll } from "@/hooks/useSyncScroll";
 import { cx } from "@/lib/utils";
 import { useUiStore } from "@/state/ui";
 
@@ -15,6 +16,9 @@ export function SplitView() {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+
+  // Only the split layout has two scrollable columns to keep in step.
+  useSyncScroll(containerRef, editorVisible && previewVisible);
 
   const updateFromPointer = useCallback(
     (clientX: number) => {
