@@ -74,7 +74,12 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           </IconButton>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        {/* Reserve the scrollbar gutter permanently. With `overflow-y-auto`
+         * the scrollbar is only laid out once it mounts, which narrows the
+         * content box by its width and shifts every row. `overflow-y-scroll`
+         * keeps the content width — and therefore each row's position — fixed,
+         * while the styled transparent track stays invisible until needed. */}
+        <div className="min-h-0 flex-1 overflow-y-scroll">
           <SettingsSection title="Appearance">
             <SettingRow
               label="Theme"
