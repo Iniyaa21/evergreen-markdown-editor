@@ -95,6 +95,7 @@ interface SelectProps<T extends string | number> {
   onChange: (value: T) => void;
   label: string;
   width?: number;
+  disabled?: boolean;
 }
 
 export function Select<T extends string | number>({
@@ -103,6 +104,7 @@ export function Select<T extends string | number>({
   onChange,
   label,
   width = 156,
+  disabled = false,
 }: SelectProps<T>) {
   return (
     <div
@@ -112,13 +114,19 @@ export function Select<T extends string | number>({
       <select
         aria-label={label}
         value={String(value)}
+        disabled={disabled}
         onChange={(event) => {
           const matched = options.find(
             (option) => String(option.value) === event.target.value,
           );
           if (matched) onChange(matched.value);
         }}
-        className="h-[28px] w-full cursor-pointer appearance-none rounded-lg border border-line bg-editor pl-2.5 pr-7 text-[12px] text-ink outline-none transition-colors hover:border-[var(--border-strong)] focus-visible:border-evergreen"
+        className={cx(
+          "h-[28px] w-full appearance-none rounded-lg border border-line bg-editor pl-2.5 pr-7 text-[12px] text-ink outline-none transition-colors",
+          disabled
+            ? "cursor-not-allowed"
+            : "cursor-pointer hover:border-[var(--border-strong)] focus-visible:border-evergreen",
+        )}
       >
         {options.map((option) => (
           <option
@@ -239,12 +247,24 @@ export function Slider({
 interface SettingRowProps {
   label: string;
   description?: string;
+  disabled?: boolean;
   children: ReactNode;
 }
 
-export function SettingRow({ label, description, children }: SettingRowProps) {
+export function SettingRow({
+  label,
+  description,
+  disabled = false,
+  children,
+}: SettingRowProps) {
   return (
-    <div className="flex items-center justify-between gap-6 py-[11px]">
+    <div
+      aria-disabled={disabled || undefined}
+      className={cx(
+        "flex items-center justify-between gap-6 py-[11px]",
+        disabled && "opacity-45",
+      )}
+    >
       <div className="min-w-0">
         <div className="text-[12.5px] text-ink">{label}</div>
         {description && (

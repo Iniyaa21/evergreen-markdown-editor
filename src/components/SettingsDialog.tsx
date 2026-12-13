@@ -218,6 +218,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             <SettingRow
               label="Auto-save delay"
               description="How long to wait after you stop typing."
+              disabled={!settings.autoSave}
             >
               <Select
                 label="Auto-save delay"
@@ -225,6 +226,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                 onChange={(value) => settings.update("autoSaveDelay", value)}
                 options={AUTO_SAVE_OPTIONS}
                 width={132}
+                disabled={!settings.autoSave}
               />
             </SettingRow>
           </SettingsSection>
