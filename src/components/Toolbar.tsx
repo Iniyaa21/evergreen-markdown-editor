@@ -100,7 +100,10 @@ export function Toolbar({ appearance, onCycleTheme }: ToolbarProps) {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-1 justify-center">
+        <div
+          data-tauri-drag-region
+          className="flex min-w-0 flex-1 justify-center"
+        >
           <Popover
             width={268}
             align="end"
@@ -220,7 +223,10 @@ export function Toolbar({ appearance, onCycleTheme }: ToolbarProps) {
           </Popover>
         </div>
 
-        <div className="flex flex-none items-center gap-0.5">
+        <div
+          data-tauri-drag-region
+          className="flex flex-none items-center gap-0.5"
+        >
           <IconButton
             label="Open file"
             shortcut="⌘O"
